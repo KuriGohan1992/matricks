@@ -14,24 +14,34 @@ body {
   width: 100vw;
   height: 100vh;
 }
-#content canvas, #content #overlay {
+#content canvas, #content #overlay, #content #title {
   position: absolute;
+}
+#content #title {
+  top: 5%;
+  font-family: "Roboto Mono", monospace;
+  font-size: 2.2rem;
+  color: hsl(120, 80%, 45%);
+  font-weight: 600;
+  letter-spacing: 3px;
 }
 #content #overlay {
   display: grid;
-  grid-template-rows: 50% 50%;
-  grid-template-columns: 50% 50%;
+  grid-template-rows: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
   background-color: hsla(120, 20%, 5%, 0.85);
-  padding: 10px;
-  top: 10%;
-  height: 80%;
+  top: 20%;
+  height: 70%;
   width: 80%;
   border: 10px solid hsl(120, 80%, 45%);
   border-radius: 25px;
-  opacity: 1;
   transition: opacity 1.5s ease-in;
   font-family: "Roboto Mono", monospace;
   color: hsl(120, 80%, 45%);
+  opacity: 1;
+}
+#content #overlay h3 {
+  margin: 0px;
 }
 #content #overlay #matrix-input {
   display: flex;
@@ -39,6 +49,7 @@ body {
   grid-area: 1/1/2/2;
   padding: 10px;
   font-weight: bold;
+  border-right: 10px solid hsl(120, 80%, 45%);
 }
 #content #overlay #matrix-input #matrix-container {
   display: flex;
@@ -69,7 +80,7 @@ body {
   align-items: center;
 }
 #content #overlay #matrix-input #controls input {
-  width: 16px;
+  width: 20px;
   text-align: end;
 }
 #content #overlay #matrix-input #calculations {
@@ -87,6 +98,7 @@ body {
   padding: 8px 12px;
   font-family: "Roboto Mono", monospace;
   font-weight: bold;
+  font-size: 16px;
 }
 #content #overlay #matrix-input input:focus {
   outline-style: solid;
@@ -95,12 +107,34 @@ body {
   scale: 1.08;
 }
 #content #overlay #matrix-answer {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
   grid-area: 2/1/3/2;
-  background-color: white;
+  padding: 10px;
+  font-weight: bold;
+  border-top: 10px solid hsl(120, 80%, 45%);
+  border-right: 10px solid hsl(120, 80%, 45%);
+  scrollbar-color: hsl(120, 80%, 45%);
+}
+#content #overlay #matrix-answer .katex {
+  font-size: 2rem;
+  height: 100px;
+}
+#content #overlay #matrix-answer #answer-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-left: 40px;
+}
+#content #overlay #matrix-answer #answer-wrapper #answer {
+  max-width: 100%;
 }
 #content #overlay #matrix-solution {
   grid-area: 1/2/3/3;
-  background-color: yellow;
+  padding: 10px;
+  font-weight: bold;
 }
 
 /* Chrome, Safari, Edge, Opera */
@@ -113,6 +147,11 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type=number] {
   -moz-appearance: textfield;
+}
+
+:root {
+  scrollbar-color: hsl(120, 80%, 45%) hsla(120, 20%, 5%, 0.85) !important;
+  scrollbar-width: thin !important;
 }
 
 /*# sourceMappingURL=style.css.map */

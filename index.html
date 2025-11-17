@@ -2,17 +2,30 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
+        <link rel="icon" type="image/x-icon" href="favicon.ico">
         <title>Matrix Screen</title>
         <link rel="stylesheet" href="./style.css">
+        <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/mathjs@11.9.1/lib/browser/math.js"></script>
+        <script src=" https://cdn.jsdelivr.net/npm/fractions@1.0.2/Fraction.min.js "></script>
         <script src="./script.js"></script>
     </head>
     <body>
         <div id="content">
             <canvas id="matrix-bg">
             </canvas>
+            <div id="title">
+                <h1>Matricks</h1>
+            </div>
             <div id="overlay">
                 <div id="matrix-input">
+                    <div><h3>Input: </h3></div>
                     <div id="controls">
                         <div id="rowcol">
                             <label>Rows:</label>
@@ -32,13 +45,21 @@
                     </div>
                     <div id="calculations">
                         Operations:
-                        <button>RREF</button>
-                        <button>Determinant</button>
-                        <button>Inverse</button>
+                        <button id="rref">RREF</button>
+                        <button id="determinant">Determinant</button>
+                        <button id="inverse">Inverse</button>
                     </div>
                 </div>
-                <div id="matrix-answer">Answer</div>
-                <div id="matrix-solution">Solution</div>
+                <div id="matrix-answer">
+                    <div><h3>Answer: </h3></div>
+                    <div id="answer-wrapper">
+                        <div id="answer-label"></div>
+                        <div id="answer"></div>
+                    </div>
+                </div>
+                <div id="matrix-solution">
+                    <div><h3>Solution: </h3></div>
+                </div>
 
             </div>
         </div>

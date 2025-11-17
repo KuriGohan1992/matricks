@@ -1,4 +1,5 @@
 function $g(s) {return document.getElementById(s);}
+function $q(s) {return document.querySelector(s);}
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
         document.getElementById('overlay').style.opacity = '1';
-    }, 4000)
+    }, 3200)
 
     const rows = $g('rows');
     const columns = $g('columns');
@@ -56,8 +57,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const random = $g('random');
     random.onclick = () => {setMatrix(rows.value, columns.value, 'random')};
     const clear = $g('clear');
-    clear.onclick = () => {setMatrix(rows.value, columns.value, 'clear')}
+    clear.onclick = () => {
+        setMatrix(rows.value, columns.value, 'clear'); 
+        $g('answer').innerHTML = ''
+    };
+
+    const determinant = $g('determinant');
+    determinant.onclick = () => {
+        getDeterminantAnswer(rows.value, columns.value, matrix);
+    };
+
+    const inverse = $g('inverse');
+    inverse.onclick = () => {
+        getInverseAnswer(rows.value, columns.value, matrix);
+    }
+
 });
+
+function toFraction(x) {
+    try {
+        const f = math.format(math.fraction(x), { fraction: "ratio" }).split('/');
+        return {numerator: Number(f[0]), denominator: Number(f[1])};
+    } catch {
+        return x.toString();
+    }
+}
+
 
 function createMatrix(r, c, mat) {
     mat.innerHTML = '';
@@ -80,14 +105,79 @@ function setMatrix(r, c, type) {
     if (type === 'random') {
         for(let i=0; i<r; i++) {
             for(let j=0; j<c; j++) {
-                document.querySelector(`input[data-r='${i}'][data-c='${j}']`).value = Math.round(Math.random()*9) - 4;
+                $q(`input[data-r='${i}'][data-c='${j}']`).value = Math.round(Math.random()*9) - 4;
             }
         }
     } else if (type === 'clear') {
         for(let i=0; i<r; i++) {
             for(let j=0; j<c; j++) {
-                document.querySelector(`input[data-r='${i}'][data-c='${j}']`).value = '';
+                $q(`input[data-r='${i}'][data-c='${j}']`).value = '';
             }
         }
     }
+}
+
+function readMatrix(r, c, mat) {
+    let A = []
+    for(let i=0; i<r; i++) {
+        let row = [];
+        for(let j=0; j<c; j++) {
+            const input = $q(`input[data-r='${i}'][data-c='${j}']`).valueAsNumber;
+            if (isNaN(input)) {
+                alert('Please fill-in all input fields')
+                return
+            } 
+            row.push(input)
+        }
+        A.push(row);
+    }
+    return A;
+}
+
+function fracToLatex(n, d) {
+    return `\\frac{${n}}{${d}}`;
+}
+
+// function matrixToLatex(A) {
+//     const matrix = A.map(r => r.map(c => String(c)).join(' & ')).join(' \\\\ ');
+//     return `\\begin{bmatrix} ${matrix} \\end{bmatrix}`;
+// }
+
+function matrixToLatex(A) {
+    const matrix = A.map(r => r.map(
+        c => {
+            const f = toFraction(c);
+            if (f.denominator === 1) {
+                return String(c);
+            } else {
+                return fracToLatex(f.numerator, f.denominator);
+            }
+        }
+    ).join(' & ')).join(' \\\\[0.5em] ');
+    return `\\begin{bmatrix} ${matrix} \\end{bmatrix}`;
+
+}
+
+function getDeterminantAnswer(r, c, mat) {
+    const answer = $g('answer');
+    if (r !== c) {
+        answer.innerHTML = '<h3>Cannot compute determinant for non-square matrices</h3>'
+        return
+    }
+    const A = readMatrix(r, c, mat);
+    const matrix = A.map(r => r.map(c => String(c)).join(' & ')).join(' \\\\ ');
+    katex.render(`\\displaystyle \\begin{vmatrix} ${matrix} \\end{vmatrix} = ${math.det(A)}`, answer);
+    return 
+}
+
+function getInverseAnswer(r, c, mat) {
+    const answer = $g('answer');
+    const label = $g('answer-label');
+    if (r !== c) {
+        answer.innerHTML = '<h3>Cannot compute inverse for non-square matrices</h3>'
+        return
+    }
+    const A = math.inv(readMatrix(r, c, mat));
+    katex.render('A^{-1} = ', label);
+    katex.render(matrixToLatex(A), answer)
 }
