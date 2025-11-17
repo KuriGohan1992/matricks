@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Matrix Screen</title>
+        <link rel="stylesheet" href="./style.css">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+        <script src="./script.js"></script>
+    </head>
+    <body>
+        <div id="content">
+            <canvas id="matrix-bg">
+            </canvas>
+            <div id="overlay">
+                <div id="matrix-input">
+                    <div id="controls">
+                        <div id="rowcol">
+                            <label>Rows:</label>
+                            <input id="rows" type="number" min="1" max="5" value="3">
+                            <label>Columns:</label>
+                            <input id="columns" type="number" min="1" max="5" value="3">
+                        </div>
+                        <div id="matrix-controls">
+                            Matrix:
+                            <button>Random</button>
+                            <button>Clear</button>
+                        </div>
+                    </div>
+                    <div id="matrix-container">
+                        <div id="matrix-label"><h1>A = </h1></div>
+                        <div id="matrix"></div>                    
+                    </div>
+                    <div id="calculations">
+                        Operations:
+                        <button>RREF</button>
+                        <button>Determinant</button>
+                        <button>Inverse</button>
+                    </div>
+                </div>
+                <div id="matrix-answer">Answer</div>
+                <div id="matrix-solution">Solution</div>
+
+            </div>
+        </div>
+    </body>
+</html> 
