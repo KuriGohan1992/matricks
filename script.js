@@ -30,16 +30,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = $g('rows');
     const columns = $g('columns');
     const matrix = $g('matrix');
-    columns.onchange = () => {createMatrix(rows.value, columns.value, matrix)};
-    rows.onchange = () => {createMatrix(rows.value, columns.value, matrix)};
-    createMatrix(3, 3, matrix);
+
+    rows.value = 3;
+    columns.value = 3;
+    createMatrix(rows.value, columns.value, matrix);
+
+    [rows, columns].forEach((input) => {
+        input.onchange = () => {
+            const n = input.valueAsNumber;
+            if (!Number.isInteger(n)) {
+                alert('Please enter a valid integer');
+                input.value = 3;
+            }
+            if (n > 5) {
+                input.value = 5;
+                alert('Matrices larger than 5 is not supported');
+            } else if (n < 2) {
+                input.value = 2;
+                alert('Please select a value of at least 2');
+            } 
+            createMatrix(rows.value, columns.value, matrix)
+        };
+    })
+
+    const random = $g('random');
+    random.onclick = () => {setMatrix(rows.value, columns.value, 'random')};
+    const clear = $g('clear');
+    clear.onclick = () => {setMatrix(rows.value, columns.value, 'clear')}
 });
 
-function createMatrix(r, c, container) {
-
-    container.innerHTML = '';
-    container.style.setProperty('--rows', r);
-    container.style.setProperty('--columns', c);
+function createMatrix(r, c, mat) {
+    mat.innerHTML = '';
+    mat.style.setProperty('--rows', r);
+    mat.style.setProperty('--columns', c);
 
     for(let i=0; i<r; i++) {
         for(let j=0; j<c; j++) {
@@ -48,7 +71,23 @@ function createMatrix(r, c, container) {
             input.placeholder = '0';
             input.dataset.r = i;
             input.dataset.c = j;
-            container.appendChild(input);
+            mat.appendChild(input);
+        }
+    }
+}
+
+function setMatrix(r, c, type) {
+    if (type === 'random') {
+        for(let i=0; i<r; i++) {
+            for(let j=0; j<c; j++) {
+                document.querySelector(`input[data-r='${i}'][data-c='${j}']`).value = Math.round(Math.random()*9) - 4;
+            }
+        }
+    } else if (type === 'clear') {
+        for(let i=0; i<r; i++) {
+            for(let j=0; j<c; j++) {
+                document.querySelector(`input[data-r='${i}'][data-c='${j}']`).value = '';
+            }
         }
     }
 }

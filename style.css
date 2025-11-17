@@ -69,6 +69,7 @@ body {
   align-items: center;
 }
 #content #overlay #matrix-input #controls input {
+  width: 16px;
   text-align: end;
 }
 #content #overlay #matrix-input #calculations {
@@ -86,6 +87,9 @@ body {
   padding: 8px 12px;
   font-family: "Roboto Mono", monospace;
   font-weight: bold;
+}
+#content #overlay #matrix-input input:focus {
+  outline-style: solid;
 }
 #content #overlay #matrix-input button:hover {
   scale: 1.08;
