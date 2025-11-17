@@ -152,7 +152,6 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-left: 40px;
 }
 #content #overlay #matrix-solution {
   overflow: hidden;

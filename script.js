@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rref = $g('rref');
     rref.onclick = () => {
         clearAnswers();
-        console.log(reducedRowEchelonForm(readMatrix(rows.value, columns.value, matrix)))
+        getRrefSteps(readMatrix(rows.value, columns.value, matrix));
     }
 
 });
@@ -370,7 +370,7 @@ function getDeterminantSteps(A) {
     let steps = [];
     const n = A.length;
 
-    steps.push({label: 'Matrix: ', step: `${matrixToDetLatex(A)}`});
+    steps.push({label: 'Initial Matrix: ', step: `${matrixToDetLatex(A)}`});
     if (n === 2) {
         const a = A[0][0];
         const b = A[0][1];
@@ -378,7 +378,7 @@ function getDeterminantSteps(A) {
         const d = A[1][1];     
 
 
-        steps.push({label: 'Determinant formula for 2x2 matrix:', step: `${matrixToDetLatex([['a', 'b'],['c', 'd']])} = ad - bc`});
+        steps.push({label: 'Determinant formula for 2x2 Matrix:', step: `${matrixToDetLatex([['a', 'b'],['c', 'd']])} = ad - bc`});
         steps.push({label: 'Substitute the values:', step: `${matrixToDetLatex(A)} = \\left (${a}\\right )\\left (${d}\\right ) - \\left (${b}\\right )\\left (${c}\\right )`});
         
     } else {
@@ -389,16 +389,16 @@ function getDeterminantSteps(A) {
             formula += i%2===0 ? '-' : '+';
             formula += ` a_{1${i}}\\left | M_{1${i}}\\right |`;
         }
-        steps.push({label: `Cofactor Expansion formula for ${n}x${n} matrix:`, step: formula});
+        steps.push({label: `Cofactor Expansion formula for ${n}x${n} Matrix:`, step: formula});
         for(let i=1; i<=n; i++) {
             const minor = getMinor(A, 0, i-1);
             const product = A[0][i-1]*math.det(minor);
             const s = `a_{1${i}}\\left | M_{1${i}}\\right | = ${A[0][i-1]}${matrixToDetLatex(minor)} = \\left (${A[0][i-1]}\\right )\\left (${math.det(minor)}\\right) = ${product}`
             products.push(product); 
 
-            steps.push({label: `Multiply the entry by its minor’s determinant:`, step: s});
+            steps.push({label: `Multiply the entry by its Minor’s Determinant:`, step: s});
         }
-        console.log(products);
+
         formula = `\\left (${products[0]}\\right )`;
         for(let i=2; i<=n; i++) {
             formula += i%2===0 ? '-' : '+';
@@ -406,7 +406,7 @@ function getDeterminantSteps(A) {
         }
         steps.push({label: `Substitute the values:`, step: `${formula} = ${math.det(A)}`});
     }
-    steps.push({label: 'Final answer:', step: `${matrixToDetLatex(A)} = ${math.det(A)}`});
+    steps.push({label: 'Final Answer:', step: `${matrixToDetLatex(A)} = ${math.det(A)}`});
 
     steps.forEach(step => {
         const bigWrapper = document.createElement('div');
@@ -423,4 +423,110 @@ function getDeterminantSteps(A) {
         bigWrapper.appendChild(label);
         bigWrapper.appendChild(wrap);
     });
+}
+
+
+//ADMITTED AI-SLOP
+function getRrefSteps(A) {
+  // A: numeric 2D array (rows x cols)
+  const solution = $g('solution');
+  solution.innerHTML = '';
+
+  // deep-copy A into fraction matrix M
+  let M = A.map(row => row.map(v => math.fraction(v)));
+  const rows = M.length;
+  const cols = M[0].length;
+
+  const steps = [];
+  // initial
+  steps.push({ label: 'Initial Matrix:', step: matrixToLatex(M) });
+
+  let r = 0; // current row
+  for (let c = 0; c < cols && r < rows; c++) {
+    // find pivot in column c at or below row r
+    let pivot = -1;
+    for (let i = r; i < rows; i++) {
+      if (!math.equal(M[i][c], math.fraction(0))) { pivot = i; break; }
+    }
+    if (pivot === -1) continue; // no pivot in this column
+
+    // swap if pivot isn't on row r
+    if (pivot !== r) {
+      const tmp = M[r]; M[r] = M[pivot]; M[pivot] = tmp;
+      steps.push({
+        label: `Swap Row ${r+1} and Row ${pivot+1}:`,
+        step: matrixToLatex(M)
+      });
+    }
+
+    // scale pivot row to make pivot = 1
+    const pivVal = M[r][c];
+    if (!math.equal(pivVal, math.fraction(1))) {
+        let inv;
+        const i = toFraction(math.divide(math.fraction(1), pivVal));
+        if (i.denominator === 1) {
+            inv = i.numerator;
+        } else {
+            inv = `${i.numerator}/${i.denominator}`;
+        }
+      M[r] = M[r].map(x => math.multiply(x, inv));
+      steps.push({
+        label: `Scale Row ${r+1} by ${(inv.toString())}:`,
+        step: matrixToLatex(M)
+      });
+    }
+
+    // eliminate other rows (make other entries in column c zero)
+    for (let i = 0; i < rows; i++) {
+      if (i === r) continue;
+      let factor
+      const f = toFraction(M[i][c])
+        if (f.denominator === 1) {
+            factor = f.numerator;
+        } else {
+            factor = `${f.numerator}/${f.denominator}`;
+        }
+      if (!math.equal(factor, math.fraction(0))) {
+        // Row i -> Row i - factor * Row r
+        M[i] = M[i].map((val, idx) => math.subtract(val, math.multiply(factor, M[r][idx])));
+        steps.push({
+          label: `Row ${i+1} − (${factor.toString()})Row ${r+1}:`,
+          step: matrixToLatex(M)
+        });
+      }
+    }
+
+    r++; // move to next row / pivot
+  }
+
+  // finished
+  steps.push({ label: 'Final Answer:', step: matrixToLatex(M) });
+
+  // Render into DOM like your determinant function
+  steps.forEach(step => {
+    const bigWrapper = document.createElement('div');
+    bigWrapper.className = 'bigWrapper';
+    solution.appendChild(bigWrapper);
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'solution-label';
+    labelEl.innerHTML = step.label;
+    bigWrapper.appendChild(labelEl);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'solution-step';
+    try {
+      // displayMode true so matrices show nicely
+      katex.render(`\\displaystyle ${step.step}`, wrap, { throwOnError: false, displayMode: true });
+    } catch (e) {
+      wrap.textContent = step.step;
+    }
+    bigWrapper.appendChild(wrap);
+  });
+  // return final RREF (as array of fractions) and steps for further use
+  katex.render(`RREF(A) = `, $g('answer-label'));
+
+  katex.render(steps.at(-1).step, $g('answer'));
+  return { rref: M, steps };
+
 }
