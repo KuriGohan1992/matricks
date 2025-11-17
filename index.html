@@ -24,6 +24,40 @@
                 <h1>Matricks</h1>
             </div>
             <div id="overlay">
+                <div id="lessons">
+                    <div class="scroller">
+                        <div>
+                            <h2>Matrices</h2>
+                            <p>
+                                A matrix is simply a structured grid of numbers used to organize information or represent systems and transformations. Matrices appear in subjects such as computer graphics, engineering, statistics, and network analysis. Knowing what a matrix is helps you understand how inputs in the calculator relate to real-world problems, such as solving multiple equations at once or modeling how values change when transformed.
+                            </p>  
+                        </div>
+                        <div>
+                            <h2>Row Reduction & RREF</h2>
+                            <p>
+                                Row reduction is a systematic process for simplifying a matrix using basic row operations. These transformations help reveal important information about the system a matrix represents. Reduced Row Echelon Form (RREF) is the most simplified version, where solutions and dependencies become easy to read. Your calculator uses row reduction internally for solving systems and analyzing structure, so this overview explains what the result represents and why certain matrices behave the way they do.
+                            </p>
+                        </div>
+                        <div>
+                            <h2>Determinants</h2>
+                            <p>
+                                The determinant is a single value associated with a square matrix that helps answer key questions: does the matrix have an inverse? Does the transformation shrink, flip, or stretch space? Determinants also play a role in solving systems and analyzing stability in mathematical models. This overview gives you a sense of what the determinant output signifies and why zero determinants are especially important.
+                            </p>
+                        </div>
+                        <div>
+                            <h2>Matrix Inverse</h2>
+                            <p>
+                                The inverse of a matrix is the matrix that “undoes” the effect of the original one, similar to dividing by a number. Inverses are used in solving systems, decoding transformations, and working with linear models. Not every matrix has an inverse, and the determinant gives an early clue about this. This section explains what it means when an inverse exists, what it means when it doesn’t, and how the inverse relates to the results you see in Matricks.
+                            </p>
+                        </div>
+                        <div>
+                            <h2>How These Concepts Relate to the Calculator</h2>
+                            <p>
+                                Matricks performs these operations behind the scenes, translating your inputs into mathematical processes. The overview here helps you understand what each result represents and why certain outcomes appear (such as “no inverse” or dependent solutions). While you don’t need full theory to use the calculator, having a grasp of the ideas makes the answers clearer and more meaningful.
+                            </p>
+                        </div>
+                    </div>
+                </div>
                 <div id="matrix-input">
                     <div><h3>Input: </h3></div>
                     <div id="controls">
@@ -59,6 +93,10 @@
                 </div>
                 <div id="matrix-solution">
                     <div><h3>Solution: </h3></div>
+                    <div class="scroller">
+                        <div id="solution">    
+                        </div>
+                    </div>
                 </div>
 
             </div>

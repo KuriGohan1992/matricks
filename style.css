@@ -24,10 +24,16 @@ body {
   color: hsl(120, 80%, 45%);
   font-weight: 600;
   letter-spacing: 3px;
+  transition: opacity 1.5s ease-in;
+  opacity: 1;
+}
+#content #title:hover {
+  scale: 1.08;
+  cursor: pointer;
 }
 #content #overlay {
   display: grid;
-  grid-template-rows: 2fr 1fr;
+  grid-template-rows: 3fr 2fr;
   grid-template-columns: 1fr 1fr;
   background-color: hsla(120, 20%, 5%, 0.85);
   top: 20%;
@@ -40,8 +46,28 @@ body {
   color: hsl(120, 80%, 45%);
   opacity: 1;
 }
-#content #overlay h3 {
+#content #overlay h3, #content #overlay h2 {
   margin: 0px;
+}
+#content #overlay #lessons {
+  overflow: hidden;
+  display: none;
+  max-height: 100%;
+  padding: 10px 5px 10px 10px;
+  grid-area: 1/1/3/3;
+  border-radius: 15px;
+}
+#content #overlay #lessons .scroller {
+  height: 100%;
+  overflow-y: auto;
+}
+#content #overlay #lessons .scroller div {
+  padding: 8px 12px;
+  font-size: 1.1rem;
+}
+#content #overlay #lessons .scroller div p {
+  margin: 6px 0px;
+  text-align: justify;
 }
 #content #overlay #matrix-input {
   overflow: auto;
@@ -120,7 +146,6 @@ body {
 }
 #content #overlay #matrix-answer .katex {
   font-size: 2rem;
-  height: 100px;
 }
 #content #overlay #matrix-answer #answer-wrapper {
   flex: 1;
@@ -129,13 +154,30 @@ body {
   align-items: center;
   padding-left: 40px;
 }
-#content #overlay #matrix-answer #answer-wrapper #answer {
-  max-width: 100%;
-}
 #content #overlay #matrix-solution {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   grid-area: 1/2/3/3;
   padding: 10px;
   font-weight: bold;
+}
+#content #overlay #matrix-solution .scroller {
+  height: 100%;
+  overflow-y: auto;
+}
+#content #overlay #matrix-solution .scroller #solution {
+  width: 100%;
+}
+#content #overlay #matrix-solution .scroller #solution .bigWrapper {
+  overflow: auto;
+  margin: 12px 0px;
+  padding: 8px;
+  border: 0.5px solid hsla(120, 80%, 45%, 0.5);
+  border-radius: 12px;
+}
+#content #overlay #matrix-solution .scroller #solution .katex {
+  font-size: 1.6rem;
 }
 
 /* Chrome, Safari, Edge, Opera */
@@ -151,7 +193,7 @@ input[type=number] {
 }
 
 :root {
-  scrollbar-color: #39ff14 hsla(120, 20%, 5%, 0.85) !important;
+  scrollbar-color: hsl(120, 80%, 45%) hsla(120, 20%, 5%, 0.85) !important;
   scrollbar-width: thin !important;
 }
 
