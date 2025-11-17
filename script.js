@@ -43,9 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert('Please enter a valid integer');
                 input.value = 3;
             }
-            if (n > 5) {
-                input.value = 5;
-                alert('Matrices larger than 5 is not supported');
+            if (n > 6) {
+                input.value = 6;
+                alert('Matrices larger than 6 is not supported');
             } else if (n < 2) {
                 input.value = 2;
                 alert('Please select a value of at least 2');
@@ -59,20 +59,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const clear = $g('clear');
     clear.onclick = () => {
         setMatrix(rows.value, columns.value, 'clear'); 
-        $g('answer').innerHTML = ''
+        clearAnswers();
     };
 
     const determinant = $g('determinant');
     determinant.onclick = () => {
+        clearAnswers();
         getDeterminantAnswer(rows.value, columns.value, matrix);
     };
 
     const inverse = $g('inverse');
     inverse.onclick = () => {
+        clearAnswers();
         getInverseAnswer(rows.value, columns.value, matrix);
     }
 
 });
+
+function clearAnswers() {
+    $g('answer').innerHTML = ''
+    $g('answer-label').innerHTML = ''
+}
 
 function toFraction(x) {
     try {
@@ -138,6 +145,20 @@ function fracToLatex(n, d) {
     return `\\frac{${n}}{${d}}`;
 }
 
+function cleanNumber(x) {
+    const eps = 1e-10;
+    if (x < eps) {
+        console.log(`${x} converted to 0`);
+        return 0;
+    }
+    if (Math.abs(Math.round(x) - x) < eps) {
+        console.log(`${x} converted to ${Math.round(x)}`)
+        return Math.round(x);
+    }
+    return x;
+
+}
+
 // function matrixToLatex(A) {
 //     const matrix = A.map(r => r.map(c => String(c)).join(' & ')).join(' \\\\ ');
 //     return `\\begin{bmatrix} ${matrix} \\end{bmatrix}`;
@@ -148,7 +169,7 @@ function matrixToLatex(A) {
         c => {
             const f = toFraction(c);
             if (f.denominator === 1) {
-                return String(c);
+                return cleanNumber(c);
             } else {
                 return fracToLatex(f.numerator, f.denominator);
             }
@@ -177,7 +198,12 @@ function getInverseAnswer(r, c, mat) {
         answer.innerHTML = '<h3>Cannot compute inverse for non-square matrices</h3>'
         return
     }
-    const A = math.inv(readMatrix(r, c, mat));
+    const A = readMatrix(r, c, mat);
+    if (math.det(A) === 0) {
+        answer.innerHTML = '<h3>Determinant = 0, cannot compute inverse</h3>'
+        return
+    }
+
     katex.render('A^{-1} = ', label);
-    katex.render(matrixToLatex(A), answer)
+    katex.render(matrixToLatex(math.inv(A)), answer)
 }

@@ -52,6 +52,7 @@ body {
     }
 
     #matrix-input {
+      overflow: auto;
       display: flex;
       flex-direction: column;
       grid-area: 1 / 1 / 2 / 2;      
@@ -183,6 +184,6 @@ input[type=number] {
 }
 
 :root{
-  scrollbar-color: $theme-color hsla(120, 20%, 5%, 0.85) !important;
+  scrollbar-color: #39ff14 hsla(120, 20%, 5%, 0.85) !important;
   scrollbar-width: thin !important;
 }
