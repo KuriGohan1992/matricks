@@ -25,7 +25,7 @@ body {
   font-weight: 600;
   letter-spacing: 3px;
   transition: opacity 1.5s ease-in;
-  opacity: 1;
+  opacity: 0;
 }
 #content #title:hover {
   scale: 1.08;
@@ -44,7 +44,7 @@ body {
   transition: opacity 1.5s ease-in;
   font-family: "Roboto Mono", monospace;
   color: hsl(120, 80%, 45%);
-  opacity: 1;
+  opacity: 0;
 }
 #content #overlay h3, #content #overlay h2 {
   margin: 0px;
