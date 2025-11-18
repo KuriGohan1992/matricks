@@ -95,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inverse.onclick = () => {
         clearAnswers();
         getInverseAnswer(rows.value, columns.value, matrix);
+        getInverseSteps(readMatrix(rows.value, columns.value, matrix))
     }
 
     const rref = $g('rref');
@@ -190,10 +191,10 @@ function cleanNumber(x) {
 
 }
 
-// function matrixToLatex(A) {
-//     const matrix = A.map(r => r.map(c => String(c)).join(' & ')).join(' \\\\ ');
-//     return `\\begin{bmatrix} ${matrix} \\end{bmatrix}`;
-// }
+function matrixToLatexSimple(A) {
+    const matrix = A.map(r => r.map(c => String(c)).join(' & ')).join(' \\\\ ');
+    return `\\begin{bmatrix} ${matrix} \\end{bmatrix}`;
+}
 
 function matrixToLatex(A) {
     const matrix = A.map(r => r.map(
@@ -241,114 +242,7 @@ function getInverseAnswer(r, c, mat) {
 }
 
 
-function determinantSteps(A) {
-  const n = A.length;
-  const steps = [];
 
-  // inner recursive function
-  function recurse(M, path = '') {
-    const m = M.length;
-
-
-    // 2x2 base (show ad - bc)
-    if (m === 2) {
-      const a = Number(M[0][0]), b = Number(M[0][1]);
-      const c = Number(M[1][0]), d = Number(M[1][1]);
-      const det = a * d - b * c;
-      const latex = `\\det\\left(${matrixToLatex(M)}\\right) = ${a}\\cdot${d} - ${b}\\cdot${c} = ${det}`;
-      steps.push({ latex, note: path });
-      return det;
-    }
-
-    // recursive expansion (along first row)
-    steps.push({ latex: `\\text{Expand }\\det\\left(${matrixToLatex(M)}\\right)\\text{ along row 1:}`, note: path });
-
-    let total = 0;
-    for (let col = 0; col < m; col++) {
-      const a = Number(M[0][col]);
-      if (a === 0) {
-        // still show the skipped term for clarity
-        steps.push({ latex: `\\text{Term }a_{1${col+1}} = 0\\text{ (skip)}`, note: path + `>c${col}` });
-        continue;
-      }
-
-      // build minor
-      const minor = [];
-      for (let i = 1; i < m; i++) {
-        const row = [];
-        for (let j = 0; j < m; j++) {
-          if (j === col) continue;
-          row.push(M[i][j]);
-        }
-        minor.push(row);
-      }
-
-      const sign = ((0 + col) % 2 === 0) ? 1 : -1;
-      const signTex = sign === 1 ? '' : '-';
-
-      // show the term (a * det(minor))
-      steps.push({
-        latex: `a_{1${col+1}} = ${a},\\quad \\text{sign} = ${sign === 1 ? 1 : -1}`,
-        note: path + `>c${col}`
-      });
-
-      // show the minor matrix
-      steps.push({
-        latex: `\\text{Minor (remove row 1, col ${col+1}): } ${matrixToLatex(minor)}`,
-        note: path + `>c${col}`
-      });
-
-      // recursively compute minor determinant
-      const minorDet = recurse(minor, path + `>c${col}`);
-      const term = sign * a * minorDet;
-      steps.push({
-        latex: `\\text{Term } = ${signTex}${a} \\cdot \\det\\left(${matrixToLatex(minor)}\\right) = ${signTex}${a}\\cdot(${minorDet}) = ${term}`,
-        note: path + `>c${col}`
-      });
-
-      total += term;
-    }
-
-    steps.push({ latex: `\\det\\left(${matrixToLatex(M)}\\right) = ${total}`, note: path });
-    return total;
-  }
-
-  const det = recurse(A, '');
-  return { det, steps };
-}
-
-function showDeterminantSolution(A) {
-  const out = $g('solution');
-  out.innerHTML = ''; // clear previous
-
-  const result = determinantSteps(A);
-
-  // Render each step (use small wrappers so you can style)
-  result.steps.forEach((s, idx) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'solution-step';
-    // render latex (display mode)
-    try {
-      katex.render(s.latex, wrap, { throwOnError: false, displayMode: true });
-    } catch (e) {
-      // fallback plain text
-      wrap.textContent = s.latex;
-    }
-    out.appendChild(wrap);
-  });
-
-  // final numeric summary (also useful)
-  const final = document.createElement('div');
-  final.className = 'solution-final';
-  try {
-    katex.render(`\\displaystyle \\text{Determinant} = ${result.det}`, final, { throwOnError: false, displayMode: true });
-  } catch (e) {
-    final.textContent = `Determinant = ${result.det}`;
-  }
-  out.appendChild(final);
-
-  return result;
-}
 
 function getMinor(A, r, c) {
     let parent = []
@@ -361,6 +255,48 @@ function getMinor(A, r, c) {
         parent.push(child);
     }
     return parent;
+}
+
+function getInverseSteps(A) {
+    const solution = $g('solution');
+    solution.innerHTML = '';
+    let steps = [];
+    const n = A.length;
+
+    if (n === 2) {
+        const a = A[0][0];
+        const b = A[0][1];
+        const c = A[1][0];
+        const d = A[1][1];     
+        
+        
+        steps.push({label: 'Initial Matrix: ', step: `${matrixToLatex(A)}`});
+        steps.push({label: 'Adjugate Formula for the Inverse of a 2×2 Matrix:', step: `${matrixToLatexSimple([['a', 'b'],['c', 'd']])}^{-1} = \\frac{1}{ad - bc}${matrixToLatexSimple([['d', '-b'],['-c', 'a']])}`});
+        steps.push({label: 'Substitute the values:', step: `\\frac{1}{\\left (${a}\\right )\\left (${d}\\right ) - \\left (${b}\\right )\\left (${c}\\right )}${matrixToLatex([[d, -b],[-c, a]])}`});
+        steps.push({label: 'Divide the Adjugate by the Determinant:', step: `\\frac{1}{${math.det(A)}}${matrixToLatex([[d, -b],[-c, a]])}`});
+        steps.push({label: 'Final Answer:', step: `A^{-1} = ${matrixToLatex(math.inv(A))}`});
+        
+    } else {
+        solution.innerHTML = `
+        <img src="lock.png">        
+        <h2 style="text-align:center;">Payment of $1.048596 is required to View Solution</h2>`
+    }
+
+    steps.forEach(step => {
+        const bigWrapper = document.createElement('div');
+        bigWrapper.className = 'bigWrapper';
+        solution.appendChild(bigWrapper)
+
+        const wrap = document.createElement('div');
+        wrap.className = 'solution-step';
+        katex.render(step.step, wrap, { throwOnError: false, displayMode: true });
+        
+        const label = document.createElement('div');
+        label.className = 'solution-label';
+        label.innerHTML = `${step.label}`;
+        bigWrapper.appendChild(label);
+        bigWrapper.appendChild(wrap);
+    });
 }
 
 //pure human heart function so proud of this
@@ -378,7 +314,7 @@ function getDeterminantSteps(A) {
         const d = A[1][1];     
 
 
-        steps.push({label: 'Determinant formula for 2x2 Matrix:', step: `${matrixToDetLatex([['a', 'b'],['c', 'd']])} = ad - bc`});
+        steps.push({label: 'Determinant formula of a 2x2 Matrix:', step: `${matrixToDetLatex([['a', 'b'],['c', 'd']])} = ad - bc`});
         steps.push({label: 'Substitute the values:', step: `${matrixToDetLatex(A)} = \\left (${a}\\right )\\left (${d}\\right ) - \\left (${b}\\right )\\left (${c}\\right )`});
         
     } else {
@@ -528,5 +464,192 @@ function getRrefSteps(A) {
 
   katex.render(steps.at(-1).step, $g('answer'));
   return { rref: M, steps };
-
 }
+
+
+
+
+
+
+
+
+
+
+
+// AI SLOP THAT I WON'T PASS
+// function augmentedToLatex(Aug) {
+//   // Aug is an n x (2n) array of math.fraction or numbers
+//   const n = Aug.length;
+//   // build column spec like "c c c | c c c" -> compacted to "ccc|ccc"
+//   const leftCols = 'c'.repeat(n);
+//   const rightCols = 'c'.repeat(n);
+//   const colSpec = leftCols + '|' + rightCols;
+
+//   const rowsTex = Aug.map(row => {
+//     // convert each entry to a latex token (use fracToLatex if fraction-like)
+//     const left = row.slice(0, n).map(v => {
+//       if (v && v.isFraction) {
+//         const s = v.toString(); // "p/q" or "k"
+//         if (s.includes('/')) {
+//           const [p,q] = s.split('/');
+//           return `\\tfrac{${p}}{${q}}`;
+//         }
+//         return s;
+//       }
+//       return String(v);
+//     }).join(' & ');
+
+//     const right = row.slice(n).map(v => {
+//       if (v && v.isFraction) {
+//         const s = v.toString();
+//         if (s.includes('/')) {
+//           const [p,q] = s.split('/');
+//           return `\\tfrac{${p}}{${q}}`;
+//         }
+//         return s;
+//       }
+//       return String(v);
+//     }).join(' & ');
+//     return `${left} & \\; & ${right}`.replace(' & \\; & ', ' & ');
+//   }).join(' \\\\ ');
+
+//   // Use array with a vertical bar between left and right blocks
+//   return `\\left[\\begin{array}{${colSpec}} ${rowsTex} \\end{array}\\right]`;
+// }
+
+// function getInverseSteps(A) {
+//   const solution = $g('solution');
+//   solution.innerHTML = '';
+
+//   // validate square
+//   const n = A.length;
+
+//   // create augmented matrix [A | I] as fractions
+//   let Aug = [];
+//   for (let i = 0; i < n; i++) {
+//     const row = [];
+//     for (let j = 0; j < n; j++) row.push(math.fraction(A[i][j]));
+//     for (let j = 0; j < n; j++) row.push(math.fraction(i === j ? 1 : 0));
+//     Aug.push(row);
+//   }
+
+//   const steps = [];
+//   steps.push({ label: 'Initial Matrix:', step: matrixToLatex(A)});
+//   steps.push({ label: 'Augmented [A | I]:', step: augmentedToLatex(Aug) });
+
+//   // Gauss-Jordan on Augmented
+//   let r = 0;
+//   for (let c = 0; c < n && r < n; c++) {
+//     // find pivot at or below r
+//     let pivot = -1;
+//     for (let i = r; i < n; i++) {
+//       if (!math.equal(Aug[i][c], math.fraction(0))) { pivot = i; break; }
+//     }
+//     if (pivot === -1) continue; // no pivot in this column
+
+//     // swap if needed
+//     if (pivot !== r) {
+//       const tmp = Aug[r]; Aug[r] = Aug[pivot]; Aug[pivot] = tmp;
+//       steps.push({ label: `Swap row ${r+1} and row ${pivot+1}:`, step: augmentedToLatex(Aug) });
+//     }
+
+//     // normalize pivot to 1
+//     const pivVal = Aug[r][c];
+//     if (!math.equal(pivVal, math.fraction(1))) {
+//       const inv = math.divide(math.fraction(1), pivVal);
+//       Aug[r] = Aug[r].map(x => math.multiply(x, inv));
+//       // show inv as fraction or integer nicely
+//       const invDisplay = (inv && inv.isFraction) ? (inv.toString()) : String(inv);
+//       steps.push({ label: `Scale row ${r+1} by ${invDisplay} (make pivot 1):`, step: augmentedToLatex(Aug) });
+//     }
+
+//     // eliminate other rows' column c entries
+//     for (let i = 0; i < n; i++) {
+//       if (i === r) continue;
+//       const factor = Aug[i][c];
+//       if (!math.equal(factor, math.fraction(0))) {
+//         Aug[i] = Aug[i].map((val, idx) => math.subtract(val, math.multiply(factor, Aug[r][idx])));
+//         const fdisp = (factor && factor.isFraction) ? factor.toString() : String(factor);
+//         steps.push({
+//           label: `Row ${i+1} → Row ${i+1} − (${fdisp})·Row ${r+1}:`,
+//           step: augmentedToLatex(Aug)
+//         });
+//       }
+//     }
+
+//     r++;
+//   }
+
+//   // Check if left block is identity (invertible)
+//   let leftIsI = true;
+//   for (let i = 0; i < n; i++) {
+//     for (let j = 0; j < n; j++) {
+//       const val = Aug[i][j];
+//       if (i === j) {
+//         if (!math.equal(val, math.fraction(1))) leftIsI = false;
+//       } else {
+//         if (!math.equal(val, math.fraction(0))) leftIsI = false;
+//       }
+//     }
+//   }
+
+//   if (!leftIsI) {
+//     steps.push({ label: 'Matrix is not invertible (left block is not identity).', step: augmentedToLatex(Aug) });
+//     // render steps and return
+//     steps.forEach(step => {
+//       const bigWrapper = document.createElement('div');
+//       bigWrapper.className = 'bigWrapper';
+//       solution.appendChild(bigWrapper);
+
+//       const labelEl = document.createElement('div');
+//       labelEl.className = 'solution-label';
+//       labelEl.innerHTML = step.label;
+//       bigWrapper.appendChild(labelEl);
+
+//       const wrap = document.createElement('div');
+//       wrap.className = 'solution-step';
+//       try { katex.render(`\\displaystyle ${step.step}`, wrap, { throwOnError: false, displayMode: true }); }
+//       catch (e) { wrap.textContent = step.step; }
+//       bigWrapper.appendChild(wrap);
+//     });
+
+//     // also show message in answer area
+//     $g('answer-label').innerHTML = '';
+//     $g('answer').innerHTML = '<h3>Matrix is singular — inverse does not exist.</h3>';
+//     return { inverse: null, steps };
+//   }
+
+//   // extract inverse (right block)
+//   const inv = Aug.map(row => row.slice(n));
+
+//   steps.push({ label: 'Finished — right block is A^{-1}:', step: matrixToLatex(inv) });
+
+//   // Render steps into DOM
+//   steps.forEach(step => {
+//     const bigWrapper = document.createElement('div');
+//     bigWrapper.className = 'bigWrapper';
+//     solution.appendChild(bigWrapper);
+
+//     const labelEl = document.createElement('div');
+//     labelEl.className = 'solution-label';
+//     labelEl.innerHTML = step.label;
+//     bigWrapper.appendChild(labelEl);
+
+//     const wrap = document.createElement('div');
+//     wrap.className = 'solution-step';
+//     try { katex.render(`\\displaystyle ${step.step}`, wrap, { throwOnError: false, displayMode: true }); }
+//     catch (e) { wrap.textContent = step.step; }
+//     bigWrapper.appendChild(wrap);
+//   });
+
+//   // show compact answer preview
+//   $g('answer-label').innerHTML = '';
+//   katex.render(`A^{-1} =`, $g('answer-label'));
+//   try {
+//     katex.render(`\\displaystyle ${matrixToLatex(inv)}`, $g('answer'), { throwOnError: false, displayMode: true });
+//   } catch (e) {
+//     $g('answer').textContent = 'Inverse computed (preview unavailable)';
+//   }
+
+//   return { inverse: inv, steps };
+// }

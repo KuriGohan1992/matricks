@@ -205,6 +205,13 @@ body {
         #solution {
           width: 100%;
 
+          img {
+            display: block;
+            width: 300px;
+            height: 300px;
+            margin: auto
+          }
+
           .bigWrapper {
             overflow: auto;
             margin: 12px 0px;

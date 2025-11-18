@@ -168,6 +168,12 @@ body {
 #content #overlay #matrix-solution .scroller #solution {
   width: 100%;
 }
+#content #overlay #matrix-solution .scroller #solution img {
+  display: block;
+  width: 300px;
+  height: 300px;
+  margin: auto;
+}
 #content #overlay #matrix-solution .scroller #solution .bigWrapper {
   overflow: auto;
   margin: 12px 0px;
